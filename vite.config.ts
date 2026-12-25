@@ -27,6 +27,37 @@ export default defineConfig(() => {
           }
         },
       },
+      // Serves standalone /book/index.html in dev mode and copies it into dist/book/index.html on build.
+      {
+        name: 'serve-and-copy-book-page',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const rawUrl = req.url ?? '';
+            const pathname = rawUrl.split('?')[0];
+            if (pathname === '/book' || pathname === '/book/' || pathname === '/book/index.html') {
+              const bookHtmlPath = path.resolve(__dirname, 'book/index.html');
+              if (fs.existsSync(bookHtmlPath)) {
+                res.statusCode = 200;
+                res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                res.end(fs.readFileSync(bookHtmlPath));
+                return;
+              }
+            }
+            next();
+          });
+        },
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const bookSrc = path.resolve(__dirname, 'book/index.html');
+          const bookDestDir = path.resolve(__dirname, 'dist/book');
+          if (fs.existsSync(bookSrc)) {
+            fs.mkdirSync(bookDestDir, {recursive: true});
+            fs.copyFileSync(bookSrc, path.join(bookDestDir, 'index.html'));
+          }
+        },
+      },
     ],
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
