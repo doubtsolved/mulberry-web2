@@ -1,0 +1,6 @@
+{
+  "name": "Mulberry",
+  "description": "Your medical library, zero back pain. A community-based online MBBS library for 1st to 4th Prof textbooks, PYQs, atlases, practical books, and handwritten notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

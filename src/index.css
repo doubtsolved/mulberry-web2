@@ -1,0 +1,342 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Poppins", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* ==========================================================================
+   APPLE LIQUID GLASS + MULBERRY DUAL THEME TOKENS
+   ========================================================================== */
+
+:root,
+:root[data-theme="sepia"] {
+  color-scheme: light;
+  --bg-canvas: #F7EFE1;
+  --bg-surface: #EFE4D0;
+  --glass-bg: rgba(255, 251, 244, 0.58);
+  --glass-bg-strong: rgba(255, 252, 247, 0.76);
+  --glass-border: rgba(109, 33, 60, 0.13);
+  --glass-border-subtle: rgba(43, 30, 26, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-inner-bottom: rgba(109, 33, 60, 0.06);
+  --glass-shadow: 0 18px 42px -18px rgba(74, 34, 24, 0.14), 0 4px 12px -4px rgba(74, 34, 24, 0.06);
+  --glass-shadow-hover: 0 26px 52px -18px rgba(74, 34, 24, 0.18), 0 6px 16px -6px rgba(74, 34, 24, 0.08);
+  --text-primary: #2B1E1A;
+  --text-secondary: #68534B;
+  --text-tertiary: #7D675F;
+  --accent: #6D213C;
+  --accent-hover: #832A49;
+  --accent-foreground: #FFFFFF;
+  --accent-soft: rgba(109, 33, 60, 0.09);
+  --accent-soft-text: #56172E;
+  --divider: rgba(43, 30, 26, 0.10);
+  --ambient-1: rgba(166, 58, 96, 0.13);
+  --ambient-2: rgba(204, 146, 94, 0.16);
+  --ambient-3: rgba(128, 60, 92, 0.08);
+  --chassis-outer: linear-gradient(155deg, #3a3134 0%, #1d181a 52%, #131011 100%);
+  --chassis-rim: rgba(255, 245, 238, 0.24);
+  --chassis-shadow: 0 36px 76px -20px rgba(56, 26, 18, 0.34), 0 10px 24px -10px rgba(56, 26, 18, 0.20);
+  --qr-frame-bg: #FFFFFF;
+}
+
+:root[data-theme="oled"],
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #090A0F;
+  --bg-surface: #12151F;
+  --glass-bg: rgba(20, 23, 34, 0.56);
+  --glass-bg-strong: rgba(24, 28, 41, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-border-subtle: rgba(255, 255, 255, 0.07);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-inner-bottom: rgba(0, 0, 0, 0.32);
+  --glass-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.72), 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+  --glass-shadow-hover: 0 30px 64px -18px rgba(0, 0, 0, 0.80), 0 8px 20px -6px rgba(0, 0, 0, 0.50);
+  --text-primary: #F5F2F7;
+  --text-secondary: #B1A9BE;
+  --text-tertiary: #8E869B;
+  --accent: #E06C9F;
+  --accent-hover: #EB86B2;
+  --accent-foreground: #190911;
+  --accent-soft: rgba(224, 108, 159, 0.14);
+  --accent-soft-text: #F9CBE0;
+  --divider: rgba(255, 255, 255, 0.10);
+  --ambient-1: rgba(224, 108, 159, 0.14);
+  --ambient-2: rgba(102, 74, 178, 0.13);
+  --ambient-3: rgba(184, 74, 123, 0.09);
+  --chassis-outer: linear-gradient(155deg, #2d2830 0%, #16141a 52%, #0c0b0f 100%);
+  --chassis-rim: rgba(255, 255, 255, 0.18);
+  --chassis-shadow: 0 40px 84px -18px rgba(0, 0, 0, 0.82), 0 12px 26px -10px rgba(0, 0, 0, 0.55);
+  --qr-frame-bg: #F5F2F7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Specular Apple Liquid Glass surfaces (CSS fallback when WebGL2 is unavailable) */
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 0 var(--glass-highlight),
+    inset 0 -1px 0 0 var(--glass-inner-bottom);
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 260ms ease,
+    border-color 260ms ease;
+}
+
+.liquid-glass-nav {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 0 var(--glass-highlight),
+    inset 0 -1px 0 0 var(--glass-inner-bottom);
+  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+}
+
+/* When WebGL2 shader is active, let the shader draw the glass body, refraction, rim & hairline */
+.liquid-glass[data-liquid-glass="webgl"],
+.liquid-glass-nav[data-liquid-glass="webgl"],
+.glass-control[data-liquid-glass="webgl"] {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: var(--glass-shadow);
+}
+
+.liquid-glass-interactive:hover {
+  box-shadow:
+    var(--glass-shadow-hover),
+    inset 0 1px 0 0 var(--glass-highlight),
+    inset 0 -1px 0 0 var(--glass-inner-bottom);
+  transform: translateY(-2px);
+}
+
+.liquid-glass-interactive[data-liquid-glass="webgl"]:hover {
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* Refined specular surface button for secondary actions & switcher */
+.glass-control {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--glass-border-subtle);
+  box-shadow: inset 0 1px 0 0 var(--glass-highlight);
+}
+
+/* Primary solid Mulberry button with subtle specular top edge */
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  box-shadow:
+    0 10px 24px -10px color-mix(in srgb, var(--accent) 55%, transparent),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24);
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn-accent:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-accent:active {
+  transform: scale(0.975);
+}
+
+.btn-tonal {
+  background-color: var(--accent-soft);
+  color: var(--accent-soft-text);
+  border: 1px solid var(--glass-border);
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease;
+}
+
+.btn-tonal:hover {
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.btn-tonal:active {
+  transform: scale(0.975);
+}
+
+/* Hardware phone frame for the 3D screen switcher */
+.phone-chassis {
+  position: relative;
+  width: 288px;
+  height: 604px;
+  border-radius: 44px;
+  padding: 10px;
+  background: var(--chassis-outer);
+  box-shadow:
+    var(--chassis-shadow),
+    inset 0 1px 1.5px var(--chassis-rim);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease;
+}
+
+@media (min-width: 640px) {
+  .phone-chassis {
+    width: 304px;
+    height: 634px;
+    border-radius: 46px;
+    padding: 11px;
+  }
+}
+
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 35px;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-surface);
+}
+
+.phone-punchhole {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #070709;
+  z-index: 20;
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+/* Subtle glass sheen across the phone screen */
+.phone-glass-glare {
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.04) 24%,
+    transparent 52%
+  );
+}
+
+/* Optical ambient light fields rendered without CSS filter blur so WebGL backdrop capture picks them up cleanly */
+.ambient-field-1 {
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--ambient-1) 0%,
+    color-mix(in srgb, var(--ambient-1) 42%, transparent) 38%,
+    transparent 70%
+  );
+}
+
+.ambient-field-2 {
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--ambient-2) 0%,
+    color-mix(in srgb, var(--ambient-2) 45%, transparent) 40%,
+    transparent 72%
+  );
+}
+
+.ambient-field-3 {
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--ambient-3) 0%,
+    color-mix(in srgb, var(--ambient-3) 40%, transparent) 38%,
+    transparent 70%
+  );
+}
+
+/* Subtle botanical mulberry band across the page for rich refractive edge bending */
+.ambient-ribbon {
+  background: linear-gradient(
+    125deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent) 7%, transparent) 38%,
+    color-mix(in srgb, var(--ambient-2) 65%, transparent) 62%,
+    transparent 100%
+  );
+}
+
+@keyframes glassFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.04);
+  }
+}
+
+.ambient-drift {
+  animation: glassFloatSlow 18s ease-in-out infinite;
+}
+
+.ambient-drift-reverse {
+  animation: glassFloatSlow 22s ease-in-out infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ambient-drift,
+  .ambient-drift-reverse {
+    animation: none;
+  }
+  .liquid-glass,
+  .liquid-glass-interactive:hover,
+  .btn-accent,
+  .btn-tonal,
+  .phone-chassis {
+    transition-duration: 0.01ms !important;
+  }
+  .liquid-glass-interactive:hover,
+  .btn-accent:hover {
+    transform: none;
+  }
+}

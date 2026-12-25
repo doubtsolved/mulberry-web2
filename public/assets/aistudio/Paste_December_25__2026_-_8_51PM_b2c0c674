@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mulberry — Your Medical Library. Zero Back Pain.</title>
+
+  <!-- Google Fonts: Poppins, Montserrat, Plus Jakarta Sans (Google Sans alternative) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Poppins', 'Google Sans', 'sans-serif'],
+            label: ['Montserrat', 'sans-serif'],
+            sans: ['"Google Sans"', '"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       MATERIAL 3 EXPRESSIVE + LIQUID GLASS DESIGN TOKENS
+       ========================================================================== */
+    :root[data-theme="sepia"] {
+      --bg-primary: #F7EFE1;
+      --bg-secondary: #EFE4D0;
+      --bg-elevated: rgba(255, 250, 240, 0.72);
+      --glass-surface: rgba(255, 249, 238, 0.65);
+      --glass-border: rgba(122, 46, 70, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.7);
+      --text-primary: #2B1E1A;
+      --text-secondary: #68534B;
+      --accent-primary: #6D213C;
+      --accent-secondary: #A63A60;
+      --accent-tonal: #EAD3D9;
+      --accent-tonal-text: #4F1429;
+      --card-shadow: 0 20px 50px -12px rgba(74, 34, 24, 0.10);
+      --orb-1: rgba(166, 58, 96, 0.14);
+      --orb-2: rgba(217, 138, 78, 0.14);
+    }
+
+    :root[data-theme="oled"] {
+      --bg-primary: #090A0F;
+      --bg-secondary: #12151F;
+      --bg-elevated: rgba(22, 26, 38, 0.78);
+      --glass-surface: rgba(20, 24, 36, 0.68);
+      --glass-border: rgba(224, 108, 159, 0.20);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --text-primary: #F5F2F7;
+      --text-secondary: #A39BB0;
+      --accent-primary: #E06C9F;
+      --accent-secondary: #B84A7B;
+      --accent-tonal: rgba(224, 108, 159, 0.16);
+      --accent-tonal-text: #F9C6DC;
+      --card-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+      --orb-1: rgba(224, 108, 159, 0.16);
+      --orb-2: rgba(114, 76, 217, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Google Sans', 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    /* Liquid Glass Specular Surface */
+    .liquid-glass {
+      background: var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--card-shadow), inset 0 1px 0 0 var(--glass-highlight);
+    }
+
+    /* Spring Physics Transitions */
+    .spring-transition {
+      transition: all 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .spring-hover:hover {
+      transform: translateY(-6px) scale(1.015);
+    }
+
+    .spring-press:active {
+      transform: scale(0.96);
+    }
+
+    /* Material 3 Expressive Shapes */
+    .m3-squircle {
+      border-radius: 32px;
+    }
+
+    .m3-pill {
+      border-radius: 9999px;
+    }
+
+    /* Phone Frame Hardware Chassis */
+    .phone-chassis {
+      position: relative;
+      width: 300px;
+      height: 625px;
+      border-radius: 46px;
+      padding: 11px;
+      background: linear-gradient(145deg, #2a2426, #141113);
+      box-shadow: 
+        0 32px 70px -15px rgba(0, 0, 0, 0.42),
+        inset 0 1px 2px rgba(255, 255, 255, 0.25);
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.5s ease;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 36px;
+      overflow: hidden;
+      position: relative;
+      background: #1a1615;
+    }
+
+    .phone-punchhole {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #080808;
+      z-index: 20;
+      box-shadow: inset 0 0 2px rgba(255,255,255,0.3);
+    }
+
+    /* Tablet Dual-Spread Chassis */
+    .tablet-chassis {
+      border-radius: 36px;
+      padding: 14px;
+      background: linear-gradient(145deg, #2b2628, #151315);
+      box-shadow: 
+        0 35px 80px -20px rgba(0, 0, 0, 0.48),
+        inset 0 1px 2px rgba(255, 255, 255, 0.22);
+    }
+
+    /* Eye Comfort Filter Modes for Interactive Tablet Demo */
+    .reader-filter-original {
+      filter: none;
+      transition: filter 0.45s ease;
+    }
+    .reader-filter-sepia {
+      filter: sepia(0.38) brightness(0.96) contrast(0.96);
+      transition: filter 0.45s ease;
+    }
+    .reader-filter-oled {
+      filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+      transition: filter 0.45s ease;
+    }
+    .reader-filter-warmth {
+      filter: sepia(0.55) saturate(1.25) brightness(0.92);
+      transition: filter 0.45s ease;
+    }
+
+    /* Ambient Mesh Gradient Blobs */
+    .ambient-orb-1 {
+      background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
+    }
+    .ambient-orb-2 {
+      background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);
+    }
+
+    /* Custom Tonal Button */
+    .btn-primary-m3 {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+    :root[data-theme="oled"] .btn-primary-m3 {
+      color: #160810;
+    }
+
+    .btn-tonal-m3 {
+      background-color: var(--accent-tonal);
+      color: var(--accent-tonal-text);
+    }
+
+    .text-muted-custom {
+      color: var(--text-secondary);
+    }
+
+    .accent-text-custom {
+      color: var(--accent-primary);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen relative selection:bg-[#A63A60] selection:text-white">
+
+  <!-- Ambient Liquid Backdrop Orbs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="ambient-orb-1 w-[550px] h-[550px] rounded-full absolute -top-36 -left-32 blur-3xl"></div>
+    <div class="ambient-orb-2 w-[600px] h-[600px] rounded-full absolute top-1/3 -right-40 blur-3xl"></div>
+  </div>
+
+  <!-- ========================================================================
+       1. LIQUID GLASS STICKY NAVBAR
+       ======================================================================== -->
+  <header class="sticky top-4 z-50 px-4 sm:px-6 lg:px-8">
+    <nav class="max-w-6xl mx-auto liquid-glass m3-pill px-4 sm:px-6 py-3 flex items-center justify-between">
+      <!-- Brand Identity -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl btn-tonal-m3 flex items-center justify-center p-1.5 spring-transition group-hover:rotate-6 group-hover:scale-110">
+          <img 
+            src="https://raw.githubusercontent.com/doubtsolved/Mulberry/3fd79bc167047b0d249ba3df050a37c18c5d9a0b/.aistudio/material_3_expressive_logo.svg" 
+            alt="Mulberry Logo" 
+            class="w-full h-full object-contain"
+            onerror="this.src='https://placehold.co/64x64/6D213C/ffffff?text=M'"
+          />
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg tracking-tight block leading-none">Mulberry</span>
+          <span class="font-label text-[10px] font-bold uppercase tracking-widest text-muted-custom"></span>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <div class="hidden md:flex items-center gap-7 text-sm font-medium text-muted-custom">
+        <a href="#showcase" class="hover:opacity-100 transition-opacity">Screens</a>
+        <a href="#features" class="hover:opacity-100 transition-opacity">Features</a>
+        
+        <a href="#creator" class="hover:opacity-100 transition-opacity">Creator</a>
+      </div>
+
+      <!-- Actions: Theme Switcher + Download CTA -->
+      <div class="flex items-center gap-2.5">
+   
+        <a 
+          href="https://github.com/doubtsolved/Mulberry/releases/latest"
+          id="navDownloadBtn"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary-m3 m3-pill px-4 sm:px-5 py-2 text-xs font-label font-bold tracking-wide spring-transition spring-hover spring-press shadow-md"
+        >
+          Get App
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       2. HERO SECTION & INTERACTIVE 3-SCREEN PHONE STAGE
+       ======================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-24 space-y-28">
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <!-- Left Column: Expressive Minimal Copy -->
+      <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 btn-tonal-m3 m3-pill px-4 py-1.5">
+          <span class="font-label font-bold text-xs uppercase tracking-wider" id="releaseVersionBadge">Mulberry v4.0 Expressive</span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-4xl sm:text-6xl leading-[1.08] tracking-tight">
+          Your Medical Library.<br />
+          <span class="accent-text-custom">Zero Back Pain.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-muted-custom max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
+          Textbooks, handwritten notes, PYQs, and study schedules in one liquid-smooth offline space.
+        </p>
+
+        <!-- Primary & Secondary CTAs -->
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+          <a 
+            href="https://github.com/doubtsolved/Mulberry/releases/latest" 
+            id="heroDownloadBtn"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto btn-primary-m3 m3-pill px-7 py-4 font-display font-semibold text-sm flex items-center justify-center gap-3 shadow-xl spring-transition spring-hover spring-press"
+          >
+            <!-- Fluent-inspired Download SVG -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3V16M12 16L7 11M12 16L17 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 20H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span id="heroDownloadText">Download Latest APP</span>
+          </a>
+
+        
+        </div>
+
+        <!-- Minimal Spec Metrics -->
+        <div class="pt-4 grid grid-cols-3 gap-3 max-w-md mx-auto lg:mx-0">
+          <div class="liquid-glass rounded-2xl p-3 text-center">
+            <p class="font-label font-extrabold text-lg accent-text-custom">1st–4th</p>
+            <p class="text-[11px] text-muted-custom font-medium">Prof Syllabus</p>
+          </div>
+          <div class="liquid-glass rounded-2xl p-3 text-center">
+            <p class="font-label font-extrabold text-lg accent-text-custom">Organised</p>
+            <p class="text-[11px] text-muted-custom font-medium">Zero Clutter</p>
+          </div>
+          <div class="liquid-glass rounded-2xl p-3 text-center">
+            <p class="font-label font-extrabold text-lg accent-text-custom">100%</p>
+            <p class="text-[11px] text-muted-custom font-medium">Ad-Free & Open</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive 3-Screen Hardware Mockup Stage -->
+      <div id="showcase" class="lg:col-span-6 flex flex-col items-center space-y-6">
+        <!-- Interactive Screen Switcher Pills -->
+        <div class="liquid-glass m3-pill p-1.5 flex items-center gap-1.5">
+          <button 
+            onclick="switchScreen(0)" 
+            id="screenTab0"
+            class="screen-tab btn-primary-m3 m3-pill px-4 py-2 text-xs font-display font-semibold spring-transition"
+          >
+            Mulberry Shelf
+          </button>
+          <button 
+            onclick="switchScreen(1)" 
+            id="screenTab1"
+            class="screen-tab m3-pill px-4 py-2 text-xs font-display font-semibold text-muted-custom spring-transition"
+          >
+            Study Desk
+          </button>
+          <button 
+            onclick="switchScreen(2)" 
+            id="screenTab2"
+            class="screen-tab m3-pill px-4 py-2 text-xs font-display font-semibold text-muted-custom spring-transition"
+          >
+            PDF Reader
+          </button>
+        </div>
+
+        <!-- 3D Tilt Phone Mockup -->
+        <div 
+          id="phoneTiltContainer" 
+          class="relative flex items-center justify-center py-2 cursor-pointer"
+          onmousemove="handlePhoneTilt(event)"
+          onmouseleave="resetPhoneTilt()"
+        >
+          <div id="phoneFrame" class="phone-chassis">
+            <div class="phone-punchhole"></div>
+            <div class="phone-screen">
+              <!-- Screen 0: Mulberry Shelf -->
+              <img 
+                id="mockupImg0"
+                src="https://github.com/doubtsolved/mulberry-catalog/blob/main/assets/Screenshot_20261025-161037.png?raw=true" 
+                alt="Mulberry Shelf Screenshot"
+                class="w-full h-full object-cover transition-all duration-500 opacity-100 scale-100"
+                onerror="this.src='https://placehold.co/600x1280/F7EFE1/6D213C?text=Mulberry+Shelf'"
+              />
+              <!-- Screen 1: Study Desk -->
+              <img 
+                id="mockupImg1"
+                src="https://github.com/doubtsolved/mulberry-catalog/blob/main/assets/Screenshot_20261025-161203.png?raw=true" 
+                alt="Study Desk Screenshot"
+                class="w-full h-full object-cover absolute inset-0 transition-all duration-500 opacity-0 scale-95 pointer-events-none"
+                onerror="this.src='https://placehold.co/600x1280/F7EFE1/6D213C?text=Study+Desk'"
+              />
+              <!-- Screen 2: PDF Reader -->
+              <img 
+                id="mockupImg2"
+                src="https://github.com/doubtsolved/mulberry-catalog/blob/main/assets/Screenshot_20261025-161452.png?raw=true" 
+                alt="PDF Reader Screenshot"
+                class="w-full h-full object-cover absolute inset-0 transition-all duration-500 opacity-0 scale-95 pointer-events-none"
+                onerror="this.src='https://placehold.co/600x1280/F7EFE1/6D213C?text=PDF+Reader'"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Caption for Active Screen -->
+        <p id="screenCaption" class="font-display text-xs font-medium text-muted-custom text-center">
+          Curated 1st–4th Prof textbooks, PYQs & 16:6 live announcements.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         3. BENTO GRID OF EXPRESSIVE FEATURES (FLUENT DUOTONE ICONS)
+         ======================================================================== -->
+    <section id="features" class="space-y-10">
+      <div class="text-center space-y-2">
+        <span class="font-label text-xs font-bold uppercase tracking-widest accent-text-custom">Material 3 Expressive • Fluent Craft</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight">Engineered for Medical Minds</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- Card 1: Mulberry Shelf -->
+        <div class="liquid-glass m3-squircle p-7 space-y-4 spring-transition spring-hover">
+          <div class="w-12 h-12 rounded-2xl btn-tonal-m3 flex items-center justify-center">
+            <!-- Fluent Duotone Library Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="5" height="16" rx="1.5" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="11" y="4" width="5" height="16" rx="1.5" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M18 5L21 19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl">Mulberry Shelf</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">
+            Instant filtering by Prof, subject, and asset type. Catch real-time book drops on the spotlight carousel.
+          </p>
+        </div>
+
+        <!-- Card 2: Eye-Comfort PDF Engine -->
+        <div class="liquid-glass m3-squircle p-7 space-y-4 spring-transition spring-hover">
+          <div class="w-12 h-12 rounded-2xl btn-tonal-m3 flex items-center justify-center">
+            <!-- Fluent Duotone Eye Comfort Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <path d="M2 12C2 12 5.5 5 12 5C18.5 5 22 12 22 12C22 12 18.5 19 12 19C5.5 19 2 12 2 12Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="12" cy="12" r="3.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl">2 AM Eye Comfort</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">
+            Warm Sepia, Pitch OLED Black, custom warmth sliders, Circle-to-Snip diagrams, and instant full-text search.
+          </p>
+        </div>
+
+        <!-- Card 3: Smart Study Desk -->
+        <div class="liquid-glass m3-squircle p-7 space-y-4 spring-transition spring-hover">
+          <div class="w-12 h-12 rounded-2xl btn-tonal-m3 flex items-center justify-center">
+            <!-- Fluent Duotone Calendar Schedule Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="5" width="18" height="16" rx="3" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 3V7M16 3V7M3 10H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="15" r="2" fill="currentColor"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl">Smart Study Desk</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">
+            Page-target session cards, and 1-tap snoozing, Organised offline shelf.
+          </p>
+        </div>
+
+        <!-- Card 4: Tab & Foldable Optimised -->
+        <div class="liquid-glass m3-squircle p-7 space-y-4 spring-transition spring-hover">
+          <div class="w-12 h-12 rounded-2xl btn-tonal-m3 flex items-center justify-center">
+            <!-- Fluent Duotone Dual Screen Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="4" width="9" height="16" rx="2" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="13" y="4" width="9" height="16" rx="2" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl">Tab Optimised</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">
+            True side-by-side dual-page book spread and adaptive Material 3 navigation rails for tablets and foldables.
+          </p>
+        </div>
+
+        <!-- Card 5: Community Contributions -->
+        <div class="liquid-glass m3-squircle p-7 space-y-4 spring-transition spring-hover">
+          <div class="w-12 h-12 rounded-2xl btn-tonal-m3 flex items-center justify-center">
+            <!-- Fluent Duotone Cloud Upload Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <path d="M6.5 19H18C20.2091 19 22 17.2091 22 15C22 12.9363 20.4367 11.238 18.4266 11.0229C17.6596 7.60015 14.6122 5 11 5C6.85786 5 3.5 8.35786 3.5 12.5C3.5 12.7798 3.51532 13.056 3.54516 13.3278C2.62697 14.0185 2 15.119 2 16.3636C2 18.3719 3.62809 19 5.63636 19" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M12 16V10M12 10L9.5 12.5M12 10L14.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl">Community Powered</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">
+            Submit handwritten notes and PYQs straight from your phone to the Mulberry Cloud in seconds.
+          </p>
+        </div>
+
+        <!-- Card 6: Mulberry Air Foundation -->
+        <div class="liquid-glass m3-squircle p-7 space-y-4 spring-transition spring-hover">
+          <div class="w-12 h-12 rounded-2xl btn-tonal-m3 flex items-center justify-center">
+            <!-- Fluent Duotone Wireless Cast Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="18" height="13" rx="2.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 21H16M12 17V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl">Mulberry Air</h3>
+          <p class="text-sm text-muted-custom leading-relaxed">
+            Built with the v5.0 foundation to stream your offline phone library directly to your laptop browser over Wi-Fi. (Coming Soon)
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. TAB OPTIMISED: INTERACTIVE DUAL-PAGE & EYE COMFORT SHOWCASE
+         ======================================================================== -->
+  
+
+    <!-- ========================================================================
+         5. CREATOR CREDIT & "BUY ME A CHAI" UPI SECTION
+         ======================================================================== -->
+    <section id="creator" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Creator Card -->
+      <div class="lg:col-span-7 liquid-glass m3-squircle p-7 sm:p-9 flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <span class="font-label text-xs font-bold uppercase tracking-widest accent-text-custom">Coded Between Dissection Hall & Viva</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl tracking-tight">Crafted by a Med Student, for Med Students.</h2>
+          <p class="text-sm sm:text-base text-muted-custom leading-relaxed">
+            “Built so none of us have to carry a 15 kg backpack to the wards or get blinded by white PDFs at 2 AM before prof exams.”
+          </p>
+        </div>
+
+        <div class="pt-4 border-t border-current/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-13 h-13 rounded-2xl btn-primary-m3 px-4 py-3 font-display font-bold text-lg flex items-center justify-center shadow-md">
+              SM
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-lg leading-snug">Sahabul Mondal</h3>
+              <p class="text-xs text-muted-custom font-medium">
+                MBBS Student • Sarat Chandra Chattopadhyay Government Medical College
+              </p>
+            </div>
+          </div>
+
+          <a 
+            href="https://github.com/doubtsolved/Mulberry" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            class="btn-tonal-m3 m3-pill px-4 py-2.5 text-xs font-display font-semibold inline-flex items-center gap-2 self-start sm:self-auto spring-transition spring-press"
+          >
+            <span>GitHub Repo</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Buy Me a Chai / Coffee UPI Card -->
+      <div class="lg:col-span-5 liquid-glass m3-squircle p-7 sm:p-9 flex flex-col justify-between space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="font-label text-xs font-bold uppercase tracking-widest accent-text-custom">Moral & Caffeine Support</span>
+            <h3 class="font-display font-bold text-2xl">Buy Me a Chai ☕</h3>
+            <p class="text-xs text-muted-custom leading-relaxed">
+              Mulberry is 100% free and open. Fuel late-night updates with a cup of chai via any UPI app.
+            </p>
+          </div>
+          <!-- Dynamic Scannable QR for Desktop Users -->
+          <div class="bg-white p-2 rounded-2xl shadow-md flex-shrink-0 border border-black/10">
+            <img 
+              src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=4&data=upi%3A%2F%2Fpay%3Fpa%3D7029279707%2540upi%26cu%3DINR%26tn%3DThanks%2Bdonating%2Bto%2BMulberry" 
+              alt="Scan to Pay via UPI" 
+              class="w-20 h-20 rounded-lg"
+              onerror="this.style.display='none'"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- Direct UPI Deep Link Button -->
+          <a 
+            href="upi://pay?pa=7029279707%40upi&cu=INR&tn=Thanks+donating+to+Mulberry"
+            class="w-full btn-primary-m3 m3-pill py-3.5 px-6 font-display font-semibold text-sm flex items-center justify-center gap-2.5 shadow-lg spring-transition spring-hover spring-press"
+          >
+            <span>☕</span>
+            <span>Send Chai via UPI App</span>
+          </a>
+
+          <!-- Copy UPI ID Fallback -->
+       
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       6. MINIMAL FOOTER
+       ======================================================================== -->
+  <footer class="border-t border-current/10 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-custom">
+      <div class="flex items-center gap-2.5">
+        <img 
+          src="https://raw.githubusercontent.com/doubtsolved/Mulberry/3fd79bc167047b0d249ba3df050a37c18c5d9a0b/.aistudio/material_3_expressive_logo.svg" 
+          alt="Mulberry Icon" 
+          class="w-5 h-5"
+          onerror="this.style.display='none'"
+        />
+        <span class="font-display font-semibold">Mulberry v4.0</span>
+        <span>•</span>
+        <span>Built by Sahabul, SCCGMCH</span>
+      </div>
+
+      <div class="flex items-center gap-5 font-medium">
+        <a href="https://github.com/doubtsolved/Mulberry/releases/latest" target="_blank" rel="noopener noreferrer" class="hover:underline">Latest APK</a>
+        <a href="https://t.me/doubtsolved" target="_blank" rel="noopener noreferrer" class="hover:underline">Telegram</a>
+        <a href="upi://pay?pa=7029279707%40upi&cu=INR&tn=Thanks+donating+to+Mulberry" class="hover:underline">Support via UPI</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       INTERACTIVE LOGIC (THEME, 3D TILT, SCREEN SWITCHER, GITHUB APK RESOLVER)
+       ======================================================================== -->
+  <script>
+    // 1. Theme Switcher (Sepia Cream <-> Midnight Pitch OLED)
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'sepia' ? 'oled' : 'sepia';
+      html.setAttribute('data-theme', next);
+
+      document.getElementById('themeIcon').textContent = next === 'sepia' ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = next === 'sepia' ? 'Pitch OLED' : 'Warm Sepia';
+    }
+
+    // 2. Interactive Phone Screen Switcher
+    const screenCaptions = [
+      "Curated 1st–4th Prof textbooks, PYQs & 16:6 live announcements.",
+      "Smart Study Desk with page-target cards, streak rings & 1-tap snooze.",
+      "Distraction-free PDF Reader with Eye Comfort warmth & Circle-to-Snip."
+    ];
+
+    function switchScreen(index) {
+      for (let i = 0; i < 3; i++) {
+        const img = document.getElementById(`mockupImg${i}`);
+        const tab = document.getElementById(`screenTab${i}`);
+        if (i === index) {
+          img.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+          img.classList.add('opacity-100', 'scale-100');
+          tab.className = 'screen-tab btn-primary-m3 m3-pill px-4 py-2 text-xs font-display font-semibold spring-transition';
+        } else {
+          img.classList.remove('opacity-100', 'scale-100');
+          img.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+          tab.className = 'screen-tab m3-pill px-4 py-2 text-xs font-display font-semibold text-muted-custom spring-transition';
+        }
+      }
+      document.getElementById('screenCaption').textContent = screenCaptions[index];
+    }
+
+    // 3. Spring-Physics 3D Tilt on Phone Mockup
+    function handlePhoneTilt(e) {
+      const container = document.getElementById('phoneTiltContainer');
+      const phone = document.getElementById('phoneFrame');
+      const rect = container.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      const rotateX = (-y / 22).toFixed(2);
+      const rotateY = (x / 18).toFixed(2);
+      phone.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+    }
+
+    function resetPhoneTilt() {
+      const phone = document.getElementById('phoneFrame');
+      phone.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    }
+
+    // 4. Interactive Tablet Eye-Comfort Filter Switcher
+    function setReaderFilter(mode, btnEl) {
+      const preview = document.getElementById('tabletScreenPreview');
+      preview.className = `reader-filter-${mode} rounded-[24px] overflow-hidden bg-[#F7EFE1] grid grid-cols-1 md:grid-cols-2 border border-black/10 relative`;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = 'filter-btn btn-tonal-m3 m3-pill px-4 py-2 text-xs font-display font-semibold spring-transition';
+      });
+      btnEl.className = 'filter-btn btn-primary-m3 m3-pill px-4 py-2 text-xs font-display font-semibold spring-transition';
+    }
+
+    // 5. Copy UPI ID Helper (iFrame-safe)
+    function copyUpiId() {
+      const upiId = '7029279707@upi';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = upiId;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const label = document.getElementById('copyUpiText');
+      label.textContent = '✓ Copied 7029279707@upi';
+      setTimeout(() => {
+        label.textContent = 'Copy UPI ID: 7029279707@upi';
+      }, 2500);
+    }
+
+    // 6. Auto-Resolve Latest GitHub Release APK Link & Version Tag
+    async function resolveLatestGitHubApk() {
+      try {
+        const res = await fetch('https://api.github.com/repos/doubtsolved/Mulberry/releases/latest');
+        if (!res.ok) return;
+        const release = await res.json();
+        const tagName = release.tag_name || 'v4.0';
+        const apkAsset = (release.assets || []).find(a => a.name && a.name.endsWith('.apk'));
+
+        document.getElementById('releaseVersionBadge').textContent = `Mulberry ${tagName} Expressive`;
+
+        if (apkAsset && apkAsset.browser_download_url) {
+          const sizeMb = (apkAsset.size / (1024 * 1024)).toFixed(1);
+          const heroBtn = document.getElementById('heroDownloadBtn');
+          const navBtn = document.getElementById('navDownloadBtn');
+          heroBtn.href = apkAsset.browser_download_url;
+          navBtn.href = apkAsset.browser_download_url;
+          document.getElementById('heroDownloadText').textContent = `Download ${tagName} APK (${sizeMb} MB)`;
+        }
+      } catch (err) {
+        // Silent fallback to https://github.com/doubtsolved/Mulberry/releases/latest
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', resolveLatestGitHubApk);
+  </script>
+</body>
+</html>

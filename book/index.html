@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f7efe1" media="(prefers-color-scheme: light)" />
+  <title>Mulberry — Book Preview</title>
+  <meta name="description" content="Open medical textbooks, PYQs, atlases, practical books, and handwritten notes in Mulberry." />
+  <meta property="og:title" content="Mulberry — Book Preview" />
+  <meta property="og:description" content="Open this study material directly in the Mulberry Android app or fetch it via Telegram." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #0b0f19;
+      --glass-surface: rgba(19, 25, 40, 0.72);
+      --glass-surface-subtle: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --text-primary: #f5f2f7;
+      --text-secondary: #b0a9be;
+      --text-muted: #8a8399;
+      --accent: #e06c9f;
+      --accent-hover: #eb84b1;
+      --accent-text: #180710;
+      --accent-soft: rgba(224, 108, 159, 0.14);
+      --accent-soft-text: #f9cbe0;
+      --divider: rgba(255, 255, 255, 0.09);
+      --shadow-card: 0 28px 70px -24px rgba(0, 0, 0, 0.85), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+      --shadow-cover: 0 20px 44px -14px rgba(0, 0, 0, 0.72), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+      --cover-border: rgba(255, 255, 255, 0.16);
+      --cover-bg: #151c2e;
+      --skeleton-base: rgba(255, 255, 255, 0.06);
+      --skeleton-shine: rgba(255, 255, 255, 0.12);
+      --orb-1: rgba(224, 108, 159, 0.16);
+      --orb-2: rgba(94, 114, 228, 0.14);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg-canvas: #f7efe1;
+        --glass-surface: rgba(255, 251, 244, 0.78);
+        --glass-surface-subtle: rgba(109, 33, 60, 0.05);
+        --glass-border: rgba(109, 33, 60, 0.13);
+        --glass-highlight: rgba(255, 255, 255, 0.88);
+        --text-primary: #2b1e1a;
+        --text-secondary: #68534b;
+        --text-muted: #7e6961;
+        --accent: #6d213c;
+        --accent-hover: #832a49;
+        --accent-text: #ffffff;
+        --accent-soft: rgba(109, 33, 60, 0.09);
+        --accent-soft-text: #56172e;
+        --divider: rgba(43, 30, 26, 0.10);
+        --shadow-card: 0 24px 60px -22px rgba(74, 34, 24, 0.18), 0 6px 18px -8px rgba(74, 34, 24, 0.08);
+        --shadow-cover: 0 20px 42px -14px rgba(74, 34, 24, 0.28), 0 4px 12px -4px rgba(74, 34, 24, 0.14);
+        --cover-border: rgba(43, 30, 26, 0.12);
+        --cover-bg: #efe4d0;
+        --skeleton-base: rgba(43, 30, 26, 0.07);
+        --skeleton-shine: rgba(255, 255, 255, 0.55);
+        --orb-1: rgba(166, 58, 96, 0.13);
+        --orb-2: rgba(204, 146, 94, 0.16);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient optical backdrop */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .ambient-orb-1 {
+      width: 34rem;
+      height: 34rem;
+      top: -12rem;
+      left: -10rem;
+      background: radial-gradient(circle, var(--orb-1) 0%, transparent 68%);
+    }
+
+    .ambient-orb-2 {
+      width: 36rem;
+      height: 36rem;
+      bottom: -14rem;
+      right: -12rem;
+      background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%);
+    }
+
+    /* Main centered card */
+    .shell {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .glass-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 0 var(--glass-highlight);
+      padding: 22px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: cardEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (min-width: 480px) {
+      .glass-card {
+        padding: 26px 28px 28px;
+        gap: 22px;
+      }
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* 1. Brand header */
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .brand-fallback {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 2. Prominent book cover */
+    .cover-stage {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0 2px;
+    }
+
+    .cover-frame {
+      position: relative;
+      width: min(62vw, 224px);
+      aspect-ratio: 3 / 4;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--cover-bg);
+      border: 1px solid var(--cover-border);
+      box-shadow: var(--shadow-cover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 240ms ease;
+    }
+
+    .cover-placeholder {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      background: linear-gradient(155deg, var(--accent-soft) 0%, transparent 100%);
+      color: var(--text-secondary);
+    }
+
+    .cover-placeholder-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-placeholder-title {
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 3. Primary metadata block */
+    .meta-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eyebrow {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--accent-soft-text);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .book-title {
+      margin: 2px 0 0;
+      font-size: clamp(1.28rem, 4.6vw, 1.56rem);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-wrap: balance;
+      word-break: break-word;
+    }
+
+    .book-author {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .book-edition {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* 4. Compact stats row */
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 0;
+      padding: 12px 10px;
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      position: relative;
+      text-align: center;
+    }
+
+    .stat-item + .stat-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 13px;
+      background: var(--divider);
+    }
+
+    .stat-value {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* 5. Action area */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.975);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--glass-surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--glass-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+
+    .btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .helper-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding-top: 2px;
+      text-align: center;
+    }
+
+    .app-hint {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 260ms ease, max-height 260ms ease;
+    }
+
+    .app-hint.visible {
+      opacity: 1;
+      max-height: 44px;
+    }
+
+    .download-link {
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: color 160ms ease;
+    }
+
+    .download-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .download-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* 6. Subtle footer details */
+    .card-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding-top: 2px;
+    }
+
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tag-item {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--divider);
+      background: var(--glass-surface-subtle);
+      text-transform: capitalize;
+    }
+
+    .credit {
+      margin: 0;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Skeleton loading state */
+    .skeleton {
+      background: linear-gradient(
+        90deg,
+        var(--skeleton-base) 25%,
+        var(--skeleton-shine) 50%,
+        var(--skeleton-base) 75%
+      );
+      background-size: 220% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+      border-radius: 12px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .sk-cover {
+      width: min(62vw, 224px);
+      aspect-ratio: 3 / 4;
+      border-radius: 20px;
+      margin: 4px auto 2px;
+    }
+
+    .sk-pill {
+      width: 138px;
+      height: 24px;
+      border-radius: 9999px;
+      margin: 0 auto;
+    }
+
+    .sk-title {
+      width: 84%;
+      height: 26px;
+      margin: 4px auto 0;
+    }
+
+    .sk-author {
+      width: 56%;
+      height: 16px;
+      margin: 0 auto;
+    }
+
+    .sk-stats {
+      width: 100%;
+      height: 44px;
+      border-radius: 14px;
+    }
+
+    .sk-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 9999px;
+    }
+
+    /* Error / Empty states */
+    .state-card {
+      text-align: center;
+      padding: 14px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .state-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .state-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .state-message {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 320px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glass-card,
+      .skeleton {
+        animation: none;
+      }
+      .btn,
+      .app-hint,
+      .cover-img {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+  </div>
+
+  <main class="shell">
+    <article class="glass-card" id="appCard" aria-live="polite">
+      <!-- 1. Compact Brand Header -->
+      <header class="brand-header">
+        <a
+          class="brand-link"
+          href="https://sites.google.com/view/mulberryshow/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            id="brandLogo"
+            class="brand-icon"
+            src="https://raw.githubusercontent.com/doubtsolved/Mulberry/3fd79bc167047b0d249ba3df050a37c18c5d9a0b/.aistudio/material_3_expressive_logo.svg"
+            alt="Mulberry"
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+          />
+          <span id="brandFallback" class="brand-fallback hidden" aria-hidden="true">
+            <!-- Microsoft Fluent BookOpen20Regular -->
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M9.5 4.24A3.5 3.5 0 0 0 6.5 3H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3.5a2.5 2.5 0 0 1 2.5 2.5V4.24ZM10.5 4.24A3.5 3.5 0 0 1 13.5 3H17a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-3.5a2.5 2.5 0 0 0-2.5 2.5V4.24ZM3 4h3.5a2.5 2.5 0 0 1 2.5 2.5v8.87A3.49 3.49 0 0 0 6.5 14H3V4Zm14 0v10h-3.5a3.49 3.49 0 0 0-2.5 1.37V6.5A2.5 2.5 0 0 1 13.5 4H17Z"/>
+            </svg>
+          </span>
+          <span>Mulberry</span>
+        </a>
+      </header>
+
+      <!-- Loading Skeleton -->
+      <section id="loadingState" aria-label="Loading book details">
+        <div class="skeleton sk-cover"></div>
+        <div style="height: 20px;"></div>
+        <div class="skeleton sk-pill"></div>
+        <div style="height: 10px;"></div>
+        <div class="skeleton sk-title"></div>
+        <div style="height: 10px;"></div>
+        <div class="skeleton sk-author"></div>
+        <div style="height: 18px;"></div>
+        <div class="skeleton sk-stats"></div>
+        <div style="height: 18px;"></div>
+        <div class="skeleton sk-btn"></div>
+        <div style="height: 10px;"></div>
+        <div class="skeleton sk-btn" style="opacity: 0.65;"></div>
+      </section>
+
+      <!-- Book Content View -->
+      <section id="bookView" class="hidden" style="display: flex; flex-direction: column; gap: 20px;">
+        <!-- 2. Prominent Book Cover -->
+        <div class="cover-stage">
+          <div class="cover-frame">
+            <img
+              id="bookCover"
+              class="cover-img"
+              alt=""
+              crossorigin="anonymous"
+              referrerpolicy="no-referrer"
+            />
+            <div id="coverFallback" class="cover-placeholder hidden" aria-hidden="true">
+              <span class="cover-placeholder-icon">
+                <!-- Microsoft Fluent Book24Regular -->
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6.25 3A2.25 2.25 0 0 0 4 5.25v13.5A2.25 2.25 0 0 0 6.25 21h12.5a.75.75 0 0 0 0-1.5H6.25a.75.75 0 0 1-.75-.75v-.25h13a1.5 1.5 0 0 0 1.5-1.5V5.25A2.25 2.25 0 0 0 17.75 3H6.25ZM5.5 17V5.25c0-.414.336-.75.75-.75h11.5c.414 0 .75.336.75.75V17h-13ZM8.25 7A1.25 1.25 0 0 0 7 8.25v1.5C7 10.44 7.56 11 8.25 11h7.5c.69 0 1.25-.56 1.25-1.25v-1.5C17 7.56 16.44 7 15.75 7h-7.5Zm.25 1.5h7v1h-7v-1Z"/>
+                </svg>
+              </span>
+              <span id="coverFallbackTitle" class="cover-placeholder-title"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Primary Metadata Block -->
+        <div class="meta-block">
+          <div id="bookEyebrow" class="eyebrow hidden"></div>
+          <h1 id="bookTitle" class="book-title"></h1>
+          <p id="bookAuthor" class="book-author hidden"></p>
+          <p id="bookEdition" class="book-edition hidden"></p>
+        </div>
+
+        <!-- 4. Compact Stats Row -->
+        <div id="statsRow" class="stats-row hidden"></div>
+
+        <!-- 5. Primary Action & Prompt Area -->
+        <div class="actions">
+          <a id="openAppBtn" class="btn btn-primary" href="#">
+            <!-- Microsoft Fluent Open20Regular -->
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M6 4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3.5a.5.5 0 0 1 1 0V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h3.5a.5.5 0 0 1 0 1H6Zm6-.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.707l-5.646 5.647a.5.5 0 0 1-.708-.708L15.293 4H12.5a.5.5 0 0 1-.5-.5Z"/>
+            </svg>
+            <span>Open in Mulberry</span>
+          </a>
+
+          <a
+            id="telegramBtn"
+            class="btn btn-secondary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <!-- Microsoft Fluent Send20Regular -->
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M2.72 2.05a.5.5 0 0 0-.7.58l1.5 7.12a.5.5 0 0 0 .39.39l6.35 1.11a.25.25 0 0 1 0 .5l-6.35 1.11a.5.5 0 0 0-.39.39l-1.5 7.12a.5.5 0 0 0 .7.58l15-7.5a.5.5 0 0 0 0-.9l-15-7.5ZM4.37 9.25l-1.15-5.4L16.38 10 3.22 16.15l1.15-5.4L11.2 9.5a.5.5 0 0 0 0-.98l-6.83-1.2Z"/>
+            </svg>
+            <span>Get via Telegram</span>
+          </a>
+
+          <div class="helper-stack">
+            <p id="appHint" class="app-hint">
+              Opening requires the Mulberry app installed on your device.
+            </p>
+            <a
+              class="download-link"
+              href="https://sites.google.com/view/mulberryshow/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <!-- Microsoft Fluent ArrowDownload20Regular -->
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M10.5 2.5a.5.5 0 0 0-1 0v10.293L6.354 9.646a.5.5 0 1 0-.708.708l4 4a.5.5 0 0 0 .708 0l4-4a.5.5 0 0 0-.708-.708L10.5 12.793V2.5ZM3.5 16.5a.5.5 0 0 0 0 1h13a.5.5 0 0 0 0-1h-13Z"/>
+              </svg>
+              <span>Don't have Mulberry? Download v4.0</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 6. Subtle Footer Details -->
+        <footer id="cardFooter" class="card-footer hidden">
+          <ul id="tagsList" class="tags-list hidden" aria-label="Book tags"></ul>
+          <p id="uploaderCredit" class="credit hidden"></p>
+        </footer>
+      </section>
+
+      <!-- Not Found / Network Error View -->
+      <section id="errorView" class="state-card hidden">
+        <span class="state-icon" id="errorIconBox" aria-hidden="true">
+          <!-- Microsoft Fluent BookSearch24Regular / fallback -->
+          <svg id="errorIconSvg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 1.5a8.5 8.5 0 1 1-8.5 8.5A8.51 8.51 0 0 1 12 3.5Zm0 3.75a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75Zm0 8a1 1 0 1 1-1 1 1 1 0 0 1 1-1Z"/>
+          </svg>
+        </span>
+        <h1 id="errorTitle" class="state-title">Book not found</h1>
+        <p id="errorMessage" class="state-message">
+          We couldn't find this book in the Mulberry catalog. The link may be outdated or incomplete.
+        </p>
+        <div class="actions" style="width: 100%; margin-top: 6px;">
+          <button id="retryBtn" type="button" class="btn btn-primary hidden">
+            <!-- Microsoft Fluent ArrowClockwise20Regular -->
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10 3a7 7 0 0 1 5.6 2.8l.4.53V4.5a.5.5 0 0 1 1 0V8a.5.5 0 0 1-.5.5H13a.5.5 0 0 1 0-1h2.46l-.65-.87A6 6 0 1 0 16 10a.5.5 0 0 1 1 0 7 7 0 1 1-7-7Z"/>
+            </svg>
+            <span>Try Again</span>
+          </button>
+          <a
+            id="showcaseBtn"
+            class="btn btn-secondary"
+            href="https://sites.google.com/view/mulberryshow/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <!-- Microsoft Fluent Open20Regular -->
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M6 4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3.5a.5.5 0 0 1 1 0V14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h3.5a.5.5 0 0 1 0 1H6Zm6-.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.707l-5.646 5.647a.5.5 0 0 1-.708-.708L15.293 4H12.5a.5.5 0 0 1-.5-.5Z"/>
+            </svg>
+            <span>Visit Mulberry</span>
+          </a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var CATALOG_URL = 'https://raw.githubusercontent.com/doubtsolved/mulberry-catalog/main/catalog.json';
+      var SHOWCASE_URL = 'https://sites.google.com/view/mulberryshow/';
+      var TELEGRAM_BOT_BASE = 'https://t.me/MulberryIngestionBot?start=';
+      var STOPWORDS = new Set(['and', 'for', 'the', 'with', 'from', 'of', 'in']);
+      var MAX_TAGS = 6;
+
+      var brandLogo = document.getElementById('brandLogo');
+      var brandFallback = document.getElementById('brandFallback');
+      var loadingState = document.getElementById('loadingState');
+      var bookView = document.getElementById('bookView');
+      var errorView = document.getElementById('errorView');
+      var errorTitle = document.getElementById('errorTitle');
+      var errorMessage = document.getElementById('errorMessage');
+      var retryBtn = document.getElementById('retryBtn');
+      var showcaseBtn = document.getElementById('showcaseBtn');
+
+      var bookCover = document.getElementById('bookCover');
+      var coverFallback = document.getElementById('coverFallback');
+      var coverFallbackTitle = document.getElementById('coverFallbackTitle');
+      var bookEyebrow = document.getElementById('bookEyebrow');
+      var bookTitle = document.getElementById('bookTitle');
+      var bookAuthor = document.getElementById('bookAuthor');
+      var bookEdition = document.getElementById('bookEdition');
+      var statsRow = document.getElementById('statsRow');
+      var openAppBtn = document.getElementById('openAppBtn');
+      var telegramBtn = document.getElementById('telegramBtn');
+      var appHint = document.getElementById('appHint');
+      var cardFooter = document.getElementById('cardFooter');
+      var tagsList = document.getElementById('tagsList');
+      var uploaderCredit = document.getElementById('uploaderCredit');
+
+      var hasAutoAttempted = false;
+      var switchedToApp = false;
+      var hintTimerId = null;
+
+      brandLogo.addEventListener('error', function () {
+        brandLogo.classList.add('hidden');
+        brandFallback.classList.remove('hidden');
+      });
+
+      // Track whether Android switched focus away to Mulberry during auto deep-link attempt.
+      function markAppSwitched() {
+        if (document.hidden || document.visibilityState === 'hidden') {
+          switchedToApp = true;
+          if (hintTimerId !== null) {
+            window.clearTimeout(hintTimerId);
+            hintTimerId = null;
+          }
+        }
+      }
+
+      document.addEventListener('visibilitychange', markAppSwitched);
+      window.addEventListener('pagehide', function () {
+        switchedToApp = true;
+        if (hintTimerId !== null) {
+          window.clearTimeout(hintTimerId);
+          hintTimerId = null;
+        }
+      });
+
+      function isSafeHttpsUrl(value) {
+        if (typeof value !== 'string' || !value.trim()) return false;
+        try {
+          var parsed = new URL(value.trim());
+          return parsed.protocol === 'https:';
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function getRequestedBookId() {
+        var params = new URLSearchParams(window.location.search);
+        var raw = params.get('id');
+        return typeof raw === 'string' ? raw.trim() : '';
+      }
+
+      function setMeta(selector, value) {
+        var el = document.querySelector(selector);
+        if (el && value) {
+          el.setAttribute('content', value);
+        }
+      }
+
+      function showView(view) {
+        loadingState.classList.toggle('hidden', view !== 'loading');
+        bookView.classList.toggle('hidden', view !== 'book');
+        errorView.classList.toggle('hidden', view !== 'error');
+      }
+
+      function showError(title, message, allowRetry) {
+        errorTitle.textContent = title;
+        errorMessage.textContent = message;
+        retryBtn.classList.toggle('hidden', !allowRetry);
+        showcaseBtn.href = SHOWCASE_URL;
+        showcaseBtn.className = allowRetry ? 'btn btn-secondary' : 'btn btn-primary';
+        document.title = title + ' — Mulberry';
+        showView('error');
+      }
+
+      function triggerHaptic() {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try {
+            navigator.vibrate(8);
+          } catch (err) {}
+        }
+      }
+
+      function filterTags(rawTags, book) {
+        if (!Array.isArray(rawTags)) return [];
+        var seen = new Set();
+        var skipExact = new Set([
+          (book.prof || '').toLowerCase().trim(),
+          (book.year || '').toLowerCase().trim(),
+          (book.subject || '').toLowerCase().trim(),
+          (book.type || '').toLowerCase().trim()
+        ]);
+        var cleaned = [];
+
+        for (var i = 0; i < rawTags.length; i++) {
+          var tag = String(rawTags[i] || '').trim();
+          if (!tag) continue;
+          var lower = tag.toLowerCase();
+          if (STOPWORDS.has(lower) || lower.length < 2) continue;
+          if (seen.has(lower)) continue;
+          // Prefer specific descriptive tags before duplicating metadata labels.
+          if (skipExact.has(lower)) continue;
+          seen.add(lower);
+          cleaned.push(tag);
+          if (cleaned.length >= MAX_TAGS) break;
+        }
+
+        // If filtering metadata left zero tags, fall back to distinct non-stopword tags.
+        if (cleaned.length === 0) {
+          for (var j = 0; j < rawTags.length; j++) {
+            var fallbackTag = String(rawTags[j] || '').trim();
+            if (!fallbackTag) continue;
+            var fallbackLower = fallbackTag.toLowerCase();
+            if (STOPWORDS.has(fallbackLower) || seen.has(fallbackLower)) continue;
+            seen.add(fallbackLower);
+            cleaned.push(fallbackTag);
+            if (cleaned.length >= MAX_TAGS) break;
+          }
+        }
+
+        return cleaned;
+      }
+
+      function attemptOpenApp(deepLink) {
+        if (hasAutoAttempted) return;
+        hasAutoAttempted = true;
+        switchedToApp = false;
+
+        // Fire one gentle deep-link attempt while keeping this preview page visible.
+        window.setTimeout(function () {
+          try {
+            window.location.href = deepLink;
+          } catch (err) {}
+
+          hintTimerId = window.setTimeout(function () {
+            if (!switchedToApp && !document.hidden) {
+              appHint.classList.add('visible');
+            }
+          }, 1600);
+        }, 120);
+      }
+
+      function renderCover(book) {
+        var titleText = typeof book.title === 'string' && book.title.trim() ? book.title.trim() : 'Mulberry Book';
+        coverFallbackTitle.textContent = titleText;
+
+        if (!isSafeHttpsUrl(book.coverUrl)) {
+          bookCover.classList.add('hidden');
+          coverFallback.classList.remove('hidden');
+          return;
+        }
+
+        bookCover.classList.remove('hidden');
+        coverFallback.classList.add('hidden');
+        bookCover.alt = titleText + ' cover';
+        bookCover.onerror = function () {
+          bookCover.classList.add('hidden');
+          coverFallback.classList.remove('hidden');
+        };
+        bookCover.src = book.coverUrl.trim();
+      }
+
+      function renderStats(book) {
+        statsRow.textContent = '';
+        var items = [];
+
+        if (typeof book.totalPages === 'number' && book.totalPages > 0) {
+          items.push({ value: String(Math.round(book.totalPages)), suffix: ' pages' });
+        }
+        if (typeof book.sizeMb === 'number' && book.sizeMb > 0) {
+          items.push({ value: book.sizeMb.toFixed(1), suffix: ' MB' });
+        }
+        if (typeof book.type === 'string' && book.type.trim()) {
+          items.push({ value: book.type.trim(), suffix: '' });
+        }
+
+        if (items.length === 0) {
+          statsRow.classList.add('hidden');
+          return;
+        }
+
+        items.forEach(function (item) {
+          var span = document.createElement('span');
+          span.className = 'stat-item';
+
+          var val = document.createElement('span');
+          val.className = 'stat-value';
+          val.textContent = item.value;
+          span.appendChild(val);
+
+          if (item.suffix) {
+            span.appendChild(document.createTextNode(item.suffix));
+          }
+
+          statsRow.appendChild(span);
+        });
+
+        statsRow.classList.remove('hidden');
+      }
+
+      function renderBook(book) {
+        var encodedId = encodeURIComponent(book.id);
+        var deepLink = 'mulberry://book/' + encodedId;
+        var rawTelegram = book.download && book.download.telegram && book.download.telegram.deepLink;
+        var telegramUrl = isSafeHttpsUrl(rawTelegram)
+          ? rawTelegram.trim()
+          : TELEGRAM_BOT_BASE + encodedId;
+
+        var titleText = typeof book.title === 'string' && book.title.trim() ? book.title.trim() : book.id;
+
+        // Dynamic metadata
+        document.title = titleText + ' — Mulberry';
+        setMeta('meta[property="og:title"]', titleText + ' — Mulberry');
+        var descParts = [book.prof, book.subject, book.author].filter(function (v) {
+          return typeof v === 'string' && v.trim();
+        });
+        if (descParts.length > 0) {
+          var desc = descParts.join(' · ') + ' — Open in Mulberry or Telegram.';
+          setMeta('meta[name="description"]', desc);
+          setMeta('meta[property="og:description"]', desc);
+        }
+
+        // Cover
+        renderCover(book);
+
+        // Eyebrow (prof · subject)
+        var eyebrowParts = [];
+        if (typeof book.prof === 'string' && book.prof.trim()) {
+          eyebrowParts.push(book.prof.trim());
+        } else if (typeof book.year === 'string' && book.year.trim()) {
+          eyebrowParts.push(book.year.trim());
+        }
+        if (typeof book.subject === 'string' && book.subject.trim()) {
+          eyebrowParts.push(book.subject.trim());
+        }
+        if (eyebrowParts.length > 0) {
+          bookEyebrow.textContent = eyebrowParts.join(' · ');
+          bookEyebrow.classList.remove('hidden');
+        } else {
+          bookEyebrow.classList.add('hidden');
+        }
+
+        // Title, author, edition
+        bookTitle.textContent = titleText;
+
+        if (typeof book.author === 'string' && book.author.trim()) {
+          bookAuthor.textContent = book.author.trim();
+          bookAuthor.classList.remove('hidden');
+        } else {
+          bookAuthor.classList.add('hidden');
+        }
+
+        var editionText = typeof book.edition === 'string' ? book.edition.trim() : '';
+        if (editionText && editionText.toUpperCase() !== 'N/A') {
+          bookEdition.textContent = /edition/i.test(editionText)
+            ? editionText
+            : editionText + ' Edition';
+          bookEdition.classList.remove('hidden');
+        } else {
+          bookEdition.classList.add('hidden');
+        }
+
+        // Stats row
+        renderStats(book);
+
+        // Actions (never expose encrypted .bin payload URLs from download.mirrors)
+        openAppBtn.href = deepLink;
+        openAppBtn.onclick = function () {
+          triggerHaptic();
+          appHint.classList.add('visible');
+        };
+
+        telegramBtn.href = telegramUrl;
+        telegramBtn.onclick = function () {
+          triggerHaptic();
+        };
+
+        // Footer tags & uploader
+        var tags = filterTags(book.tags, book);
+        tagsList.textContent = '';
+        if (tags.length > 0) {
+          tags.forEach(function (tag) {
+            var li = document.createElement('li');
+            li.className = 'tag-item';
+            li.textContent = tag;
+            tagsList.appendChild(li);
+          });
+          tagsList.classList.remove('hidden');
+        } else {
+          tagsList.classList.add('hidden');
+        }
+
+        var uploaderText = typeof book.uploader === 'string' ? book.uploader.trim() : '';
+        if (uploaderText) {
+          uploaderCredit.textContent = 'Cataloged by ' + uploaderText;
+          uploaderCredit.classList.remove('hidden');
+        } else {
+          uploaderCredit.classList.add('hidden');
+        }
+
+        cardFooter.classList.toggle('hidden', tags.length === 0 && !uploaderText);
+
+        showView('book');
+        attemptOpenApp(deepLink);
+      }
+
+      async function loadBook() {
+        var bookId = getRequestedBookId();
+        if (!bookId) {
+          showError(
+            'Book link incomplete',
+            'No book ID was found in this link. Open Mulberry to browse the full 1st to 4th Prof library.',
+            false
+          );
+          return;
+        }
+
+        showView('loading');
+
+        try {
+          var response = await fetch(CATALOG_URL, {
+            cache: 'no-cache',
+            headers: { Accept: 'application/json' }
+          });
+
+          if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+          }
+
+          var data = await response.json();
+          var books = data && Array.isArray(data.books) ? data.books : [];
+          var matched = null;
+
+          for (var i = 0; i < books.length; i++) {
+            if (books[i] && books[i].id === bookId) {
+              matched = books[i];
+              break;
+            }
+          }
+
+          if (!matched) {
+            showError(
+              'Book not found',
+              'We could not find this book in the Mulberry catalog. It may have been moved or removed.',
+              false
+            );
+            return;
+          }
+
+          renderBook(matched);
+        } catch (err) {
+          showError(
+            'Unable to load book',
+            'Please check your internet connection and try again.',
+            true
+          );
+        }
+      }
+
+      retryBtn.addEventListener('click', function () {
+        triggerHaptic();
+        loadBook();
+      });
+
+      loadBook();
+    })();
+  </script>
+</body>
+</html>
