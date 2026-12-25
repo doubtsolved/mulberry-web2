@@ -26,13 +26,10 @@ export function CreatorSupport({ theme }: CreatorSupportProps) {
   const sectionGlassRef = useLiquidGlass<HTMLElement>({
     theme,
     targets: '[data-glass-card]',
-    tintLight: 0.50,
-    tintDark: 0.58,
-    frostLight: 0.34,
-    frostDark: 0.28,
-    refraction: 66,
-    dispersion: 2.0,
-    backdropBlur: 6,
+    tintLight: 0.30,
+    tintDark: 0.36,
+    refraction: 72,
+    dispersion: 2.1,
   });
 
   useEffect(() => {

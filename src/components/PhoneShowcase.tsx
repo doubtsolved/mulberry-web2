@@ -24,13 +24,10 @@ export function PhoneShowcase({ theme }: PhoneShowcaseProps) {
   const tablistGlassRef = useLiquidGlass<HTMLDivElement>({
     theme,
     shape: 'pill',
-    tintLight: 0.56,
-    tintDark: 0.62,
-    frostLight: 0.36,
-    frostDark: 0.28,
-    refraction: 74,
-    dispersion: 2.0,
-    backdropBlur: 6,
+    tintLight: 0.36,
+    tintDark: 0.42,
+    refraction: 80,
+    dispersion: 2.2,
   });
 
   const handleSelectScreen = useCallback((index: number) => {

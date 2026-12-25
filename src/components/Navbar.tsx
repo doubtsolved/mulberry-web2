@@ -17,13 +17,10 @@ export function Navbar({ release, theme, onToggleTheme }: NavbarProps) {
   const glassNavRef = useLiquidGlass<HTMLElement>({
     theme,
     shape: 'pill',
-    tintLight: 0.54,
-    tintDark: 0.62,
-    frostLight: 0.34,
-    frostDark: 0.28,
-    refraction: 76,
-    dispersion: 2.2,
-    backdropBlur: 8,
+    tintLight: 0.36,
+    tintDark: 0.42,
+    refraction: 82,
+    dispersion: 2.3,
   });
 
   return (

@@ -35,13 +35,10 @@ export function FeaturesBento({ theme }: FeaturesBentoProps) {
   const gridGlassRef = useLiquidGlass<HTMLDivElement>({
     theme,
     targets: '[data-glass-card]',
-    tintLight: 0.48,
-    tintDark: 0.56,
-    frostLight: 0.32,
-    frostDark: 0.26,
-    refraction: 68,
-    dispersion: 2.0,
-    backdropBlur: 6,
+    tintLight: 0.28,
+    tintDark: 0.34,
+    refraction: 74,
+    dispersion: 2.1,
   });
 
   return (

@@ -15,12 +15,7 @@
   color-scheme: light;
   --bg-canvas: #F7EFE1;
   --bg-surface: #EFE4D0;
-  --glass-bg: rgba(255, 251, 244, 0.58);
-  --glass-bg-strong: rgba(255, 252, 247, 0.76);
-  --glass-border: rgba(109, 33, 60, 0.13);
-  --glass-border-subtle: rgba(43, 30, 26, 0.09);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
-  --glass-inner-bottom: rgba(109, 33, 60, 0.06);
+  --glass-border-subtle: rgba(43, 30, 26, 0.12);
   --glass-shadow: 0 18px 42px -18px rgba(74, 34, 24, 0.14), 0 4px 12px -4px rgba(74, 34, 24, 0.06);
   --glass-shadow-hover: 0 26px 52px -18px rgba(74, 34, 24, 0.18), 0 6px 16px -6px rgba(74, 34, 24, 0.08);
   --text-primary: #2B1E1A;
@@ -46,12 +41,7 @@
   color-scheme: dark;
   --bg-canvas: #090A0F;
   --bg-surface: #12151F;
-  --glass-bg: rgba(20, 23, 34, 0.56);
-  --glass-bg-strong: rgba(24, 28, 41, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.10);
-  --glass-border-subtle: rgba(255, 255, 255, 0.07);
-  --glass-highlight: rgba(255, 255, 255, 0.14);
-  --glass-inner-bottom: rgba(0, 0, 0, 0.32);
+  --glass-border-subtle: rgba(255, 255, 255, 0.12);
   --glass-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.72), 0 6px 16px -6px rgba(0, 0, 0, 0.45);
   --glass-shadow-hover: 0 30px 64px -18px rgba(0, 0, 0, 0.80), 0 8px 20px -6px rgba(0, 0, 0, 0.50);
   --text-primary: #F5F2F7;
@@ -101,71 +91,38 @@
   }
 }
 
-/* Specular Apple Liquid Glass surfaces (CSS fallback when WebGL2 is unavailable) */
+/* Pure WebGL2 Liquid Glass containers (no legacy CSS backdrop-filter frosted layer) */
 .liquid-glass {
   position: relative;
-  isolation: isolate;
-  background: var(--glass-bg);
-  backdrop-filter: blur(26px) saturate(165%);
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 0 var(--glass-highlight),
-    inset 0 -1px 0 0 var(--glass-inner-bottom);
+  background: transparent;
+  box-shadow: var(--glass-shadow);
   transition:
     transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 260ms ease,
-    border-color 260ms ease;
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .liquid-glass-nav {
   position: relative;
   isolation: isolate;
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1px 0 0 var(--glass-highlight),
-    inset 0 -1px 0 0 var(--glass-inner-bottom);
-  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
-}
-
-/* When WebGL2 shader is active, let the shader draw the glass body, refraction, rim & hairline */
-.liquid-glass[data-liquid-glass="webgl"],
-.liquid-glass-nav[data-liquid-glass="webgl"],
-.glass-control[data-liquid-glass="webgl"] {
   background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-color: transparent;
   box-shadow: var(--glass-shadow);
+  transition: box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .liquid-glass-interactive:hover {
-  box-shadow:
-    var(--glass-shadow-hover),
-    inset 0 1px 0 0 var(--glass-highlight),
-    inset 0 -1px 0 0 var(--glass-inner-bottom);
+  box-shadow: var(--glass-shadow-hover);
   transform: translateY(-2px);
 }
 
-.liquid-glass-interactive[data-liquid-glass="webgl"]:hover {
-  box-shadow: var(--glass-shadow-hover);
-}
-
-/* Refined specular surface button for secondary actions & switcher */
+/* Transparent control shell (for WebGL2 tablist pill and crisp hairline icon toggle inside navbar) */
 .glass-control {
   position: relative;
-  isolation: isolate;
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background: transparent;
   border: 1px solid var(--glass-border-subtle);
-  box-shadow: inset 0 1px 0 0 var(--glass-highlight);
+}
+
+.glass-control[data-liquid-glass="webgl"] {
+  border-color: transparent;
 }
 
 /* Primary solid Mulberry button with subtle specular top edge */
@@ -193,7 +150,7 @@
 .btn-tonal {
   background-color: var(--accent-soft);
   color: var(--accent-soft-text);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--glass-border-subtle);
   transition:
     transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
     background-color 180ms ease;
